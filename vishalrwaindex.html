@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Vishal RWA | Lαɳɳιʂƚҽɾ △</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root { --primary: #6366f1; --bg: #000000; --card-bg: #111; --border: #222; }
+        body { background-color: var(--bg); color: white; font-family: 'Outfit', sans-serif; overflow-x: hidden; padding-bottom: 90px; min-height: 100vh; -webkit-tap-highlight-color: transparent; }
+        .glass-card { background: #0f0f0f; border: 1px solid #1f1f1f; border-radius: 16px; position: relative; overflow: hidden; transform: translateZ(0); transition: transform 0.1s ease, border-color 0.2s ease; }
+        .dev-card { background: linear-gradient(135deg, #1a1a00 0%, #000 100%); border: 1px solid rgba(255, 215, 0, 0.2); }
+        .fade-in-up { animation: fadeInUp 0.3s ease-out forwards; opacity: 0; transform: translateY(10px); }
+        @keyframes fadeInUp { to { opacity: 1; transform: translateY(0); } }
+        ::-webkit-scrollbar { width: 0px; }
+        .page { display: none; }
+        .page.active { display: block; animation: fadeIn 0.2s ease; }
+        .loader { width: 30px; height: 30px; border: 3px solid #333; border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 30px auto; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .sci-input { background: #0a0a0a; border: 1px solid #333; color: white; padding: 14px; border-radius: 12px; width: 100%; outline: none; font-size: 14px; text-align: center; font-weight: bold; }
+        .quality-btn { background: #1a1a1a; border: 1px solid #333; padding: 12px; border-radius: 12px; text-align: center; font-weight: 700; font-size: 13px; color: #ccc; transition: 0.2s; }
+        .quality-btn:active { background: var(--primary); color: white; border-color: var(--primary); }
+        .tech-pill { font-size: 10px; font-weight: bold; padding: 4px 8px; border-radius: 6px; background: #222; border: 1px solid #333; color: #ccc; }
+    </style>
+</head>
+<body>
+    <div id="splash" class="fixed inset-0 z-[9999] bg-black flex flex-col items-center justify-center">
+        <i class="fas fa-spider text-6xl text-indigo-600 mb-4 animate-bounce"></i>
+        <h1 class="text-4xl font-black text-white tracking-tighter mb-2">Lαɳɳιʂƚҽɾ ꝈօվąӀ<span class="text-indigo-500">.RWA</span></h1>
+        <p class="text-[10px] text-gray-500 mt-2 mono tracking-[0.3em] uppercase">V2 SECURE PRO</p>
+        <div class="mt-4 text-[10px] text-gray-500 font-mono animate-pulse">AUTHENTICATING...</div>
+    </div>
+    <div id="setup-screen" class="fixed inset-0 z-[10000] bg-black hidden flex-col items-center justify-center px-6">
+        <div class="w-20 h-20 mb-6 rounded-full bg-indigo-900/20 flex items-center justify-center border border-indigo-500/30 animate-pulse"><i class="fas fa-fingerprint text-4xl text-indigo-500"></i></div>
+        <h1 class="text-3xl font-black text-white mb-2">SYSTEM <span class="text-indigo-500">INIT</span></h1>
+        <div class="w-full max-w-xs space-y-4"><input type="text" id="setup-name" placeholder="YOUR NAME" class="sci-input border-indigo-500/30 uppercase"><button onclick="finishSetup()" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-500 rounded-xl font-bold text-sm tracking-widest transition active:scale-95">GRANT ACCESS</button></div>
+    </div>
+    <header class="fixed top-0 w-full z-40 bg-black/95 border-b border-[#222] h-16 flex items-center px-5 justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="location.reload()">
+            <div class="w-9 h-9 rounded-xl bg-indigo-900/20 flex items-center justify-center text-indigo-400 border border-indigo-500/20"><i class="fas fa-bolt"></i></div>
+            <div>
+                <h1 class="font-bold text-lg leading-none tracking-wide">Lαɳɳιʂƚҽɾ ꝈօվąӀ<span class="text-indigo-500">RWA</span></h1>
+                <span class="text-[8px] text-gray-500 mono font-bold bg-[#111] px-1 rounded" id="system-clock">00:00:00</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-4"><div class="w-9 h-9 rounded-full p-[2px] bg-gradient-to-tr from-indigo-500 to-cyan-400 cursor-pointer" onclick="switchTab('profile')"><img src="" class="w-full h-full rounded-full bg-black object-cover" id="header-avatar"></div></div>
+    </header>
+    <main class="w-full mx-auto max-w-md pt-20 px-4">
+        <div id="page-batches" class="page active">
+            <div class="mb-6 flex justify-between items-end">
+                <div><p class="text-gray-400 text-xs font-bold uppercase tracking-wider mb-1">Welcome</p><h1 class="text-3xl font-bold text-white leading-tight">Hey, <span class="text-indigo-500" id="welcome-name">User</span> 👋</h1></div>
+                <div class="text-right"><p class="text-[10px] text-gray-500 uppercase font-bold">Status</p><p class="text-2xl font-black text-green-500">SECURE</p></div>
+            </div>
+            <div class="relative mb-6 group"><i class="fas fa-search absolute left-4 top-4 text-gray-500 text-sm z-10"></i><input type="text" id="batchSearch" placeholder="SEARCH DATABASE..." class="sci-input pl-11 relative z-10 bg-[#0a0a0a] text-left"></div>
+            <div class="flex items-center justify-between mb-4"><h3 class="text-lg font-bold text-white flex items-center gap-2"><i class="fas fa-layer-group text-indigo-500"></i> Batches</h3><span id="batch-count" class="text-[10px] mono bg-[#111] px-2 py-1 rounded text-gray-400 border border-[#222]">LIVE</span></div>
+            <div id="batchList" class="grid grid-cols-1 gap-4"><div class="loader"></div></div>
+        </div>
+        <div id="page-subjects" class="page">
+            <div class="flex items-center gap-3 mb-6"><button onclick="switchTab('home')" class="w-10 h-10 rounded-xl bg-[#222] flex items-center justify-center text-white hover:bg-[#333] transition"><i class="fas fa-arrow-left"></i></button><h2 class="text-xl font-bold line-clamp-1" id="title-batch">Batch</h2></div>
+            <a href="https://whatsapp.com/channel/0029VaQRipU7YSczLA2sdH3X" target="_blank" class="glass-card p-4 mb-6 flex items-center justify-between border-green-900/50 bg-green-900/10">
+            <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-green-900/20 flex items-center justify-center text-green-400"><i class="fab fa-whatsapp text-lg"></i></div><div><h4 class="font-bold text-sm text-white">Join Community</h4><p class="text-[10px] text-gray-400">Get Notes & Updates</p></div></div><div class="px-3 py-1.5 rounded-lg bg-green-500 text-black text-[10px] font-bold">OPEN</div>
+            </a>
+            <div id="subjectList" class="space-y-3"></div>
+        </div>
+        <div id="page-topics" class="page">
+            <div class="flex items-center gap-3 mb-6"><button onclick="showPage('page-subjects')" class="w-10 h-10 rounded-xl bg-[#222] flex items-center justify-center text-white hover:bg-[#333] transition"><i class="fas fa-arrow-left"></i></button><h2 class="text-xl font-bold line-clamp-1" id="title-subject">Subject</h2></div>
+            <div id="topicList" class="space-y-3"></div>
+        </div>
+        <div id="page-content" class="page">
+            <div class="flex items-center gap-3 mb-6"><button onclick="showPage('page-topics')" class="w-10 h-10 rounded-xl bg-[#222] flex items-center justify-center text-white hover:bg-[#333] transition"><i class="fas fa-arrow-left"></i></button><div class="flex-1"><h2 class="text-lg font-bold line-clamp-1" id="title-topic">Content</h2><p class="text-[10px] text-gray-400 mono" id="content-status">FETCHING...</p></div></div>
+            <div class="flex gap-2 mb-4"><button onclick="filterContent('video')" class="flex-1 py-2 bg-indigo-600 rounded font-bold text-white" id="btn-video">VIDEO</button><button onclick="filterContent('pdf')" class="flex-1 py-2 bg-[#222] rounded font-bold text-gray-400" id="btn-pdf">NOTES</button></div>
+            <div id="contentList" class="space-y-3 pb-24"></div>
+        </div>
+        <div id="page-favorites" class="page">
+            <h2 class="text-2xl font-bold text-white mb-6 mt-2">Saved <span class="text-indigo-500">FAVOURITE</span></h2>
+            <div id="favList" class="grid grid-cols-1 gap-4 pb-20"></div>
+        </div>
+        <div id="page-profile" class="page">
+            <div class="glass-card p-6 text-center mb-6 border-indigo-900/50">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full p-[2px] bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500"><img src="" class="w-full h-full rounded-full bg-black border-4 border-black" id="profile-page-avatar"></div>
+                <h2 class="text-2xl font-black text-white tracking-tight" id="profile-name">User</h2><div class="flex justify-center mt-2" id="badge-container"></div><p class="text-xs text-gray-400 mt-3 italic" id="profile-bio">...</p>
+            </div>
+            <div class="glass-card dev-card p-5 mb-6 flex items-center justify-between" onclick="document.getElementById('modal-developer').classList.remove('hidden'); document.getElementById('modal-developer').classList.add('flex');">
+                <div><p class="text-[9px] text-yellow-500 font-bold uppercase tracking-widest mb-1">SYSTEM ARCHITECT</p><h3 class="text-lg font-black text-white">Lαɳɳιʂƚҽɾ ꝈօվąӀ △</h3></div><div class="w-12 h-12 rounded-full bg-yellow-900/20 flex items-center justify-center text-yellow-500 border border-yellow-500/20"><i class="fas fa-crown text-lg"></i></div>
+            </div>
+            <div class="space-y-3">
+                <button onclick="editProfile()" class="w-full glass-card p-4 flex items-center justify-between"><div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-blue-900/20 flex items-center justify-center text-blue-500"><i class="fas fa-user-edit"></i></div><span class="text-sm font-bold">Edit Identity</span></div></button>
+                <button onclick="clearData()" class="w-full glass-card p-4 flex items-center justify-between"><div class="flex items-center gap-4"><div class="w-10 h-10 rounded-full bg-red-900/20 flex items-center justify-center text-red-500"><i class="fas fa-power-off"></i></div><span class="text-sm font-bold text-red-400">System Reset</span></div></button>
+            </div>
+            <p class="text-[9px] text-gray-600 text-center mt-8 mono pb-8">DESIGNED BY Lαɳɳιʂƚҽɾ ꝈօվąӀ △ <br> Lαɳɳιʂƚҽɾ ꝈօվąӀ RWA</p>
+        </div>
+    </main>
+    <div id="wa-modal" class="fixed inset-0 z-[12000] bg-black/90 hidden items-center justify-center p-6 backdrop-blur-sm">
+        <div class="glass-card w-full max-w-xs p-6 border border-green-500/30 text-center relative overflow-visible">
+            <div class="absolute -top-10 left-1/2 transform -translate-x-1/2 w-20 h-20 rounded-full bg-[#111] border-4 border-green-500 flex items-center justify-center shadow-xl shadow-green-900/40">
+                <i class="fab fa-whatsapp text-4xl text-green-500"></i>
+            </div>
+            <h3 class="text-xl font-black text-white mt-8 mb-1">JOIN Lαɳɳιʂƚҽɾ ꝈօվąӀ ARMY</h3>
+            <p class="text-xs text-gray-400 mb-6 px-2">Join our official WhatsApp channel for Notes, Daily Updates & Exam Leaks!</p>
+            <button onclick="joinWA()" class="w-full py-3 bg-green-600 hover:bg-green-500 rounded-xl font-bold text-white mb-3 shadow-lg shadow-green-900/20 flex items-center justify-center gap-2">
+                <i class="fab fa-whatsapp"></i> JOIN NOW
+            </button>
+            <button onclick="closeWaModal()" class="w-full py-3 bg-[#222] hover:bg-[#333] rounded-xl font-bold text-gray-400 text-xs tracking-wider">
+                CONTINUE TO APP
+            </button>
+        </div>
+    </div>
+    <div id="quality-modal" class="fixed inset-0 z-[200] bg-black/80 hidden flex-col items-center justify-end pb-10">
+        <div class="glass-card w-[90%] max-w-md p-6 border-t border-[#333] bg-[#111]">
+            <div class="flex justify-between items-center mb-6"><h3 class="text-lg font-bold text-white">Select Quality</h3><button onclick="closeQualityModal()" class="w-8 h-8 rounded-full bg-[#222] flex items-center justify-center text-gray-400"><i class="fas fa-times"></i></button></div>
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <button onclick="playVideo('720p')" class="quality-btn">720p HD</button><button onclick="playVideo('480p')" class="quality-btn">480p SD</button>
+                <button onclick="playVideo('360p')" class="quality-btn">360p Eco</button><button onclick="playVideo('240p')" class="quality-btn">240p Low</button>
+            </div>
+            <button onclick="playVideo('0')" class="w-full quality-btn bg-indigo-600 text-white border-indigo-500">Auto (Recommended)</button>
+        </div>
+    </div>
+    <div id="modal-developer" class="fixed inset-0 z-[10001] bg-black/95 hidden items-center justify-center p-6"><div class="glass-card w-full max-w-sm p-0 border border-yellow-500/30 overflow-hidden shadow-2xl relative"><div class="h-32 bg-black relative"><img src="https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=2070&auto=format&fit=crop" class="w-full h-full object-cover opacity-60"><button onclick="document.getElementById('modal-developer').classList.add('hidden');document.getElementById('modal-developer').classList.remove('flex');" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center text-white z-10"><i class="fas fa-times"></i></button></div><div class="px-6 pb-6 -mt-16 relative z-10"><div class="w-28 h-28 rounded-full p-1 bg-yellow-500 mx-auto shadow-xl relative"><img src="rwa.jpg" class="w-full h-full rounded-full bg-black object-cover" onerror="this.src='https://api.dicebear.com/9.x/avataaars/svg?seed=Lalit&clothing=hoodie&clothingColor=black&accessories=sunglasses'"></div><div class="text-center mt-4"><h2 class="text-3xl font-black text-white glitch">Lαɳɳιʂƚҽɾ ꝈօվąӀ △</h2><p class="text-xs text-yellow-500 font-bold uppercase tracking-[0.2em] mt-1">System Architect</p></div><div class="flex justify-center gap-2 mt-4"><span class="tech-pill border-yellow-500/20 text-yellow-200">FULL STACK</span><span class="tech-pill border-green-500/20 text-green-200">SECURE</span></div></div></div></div>
+    <div id="modal-edit-profile" class="fixed inset-0 z-[150] bg-black/90 hidden items-center justify-center p-4"><div class="glass-card p-6 w-full max-w-sm border border-indigo-900/50 bg-[#0a0a0a]"><h3 class="text-xl font-bold mb-4">Modify ID</h3><input type="text" id="input-name" placeholder="Name" class="sci-input mb-3"><input type="text" id="input-bio" placeholder="Bio" class="sci-input mb-6"><div class="flex gap-3"><button onclick="saveProfileData()" class="flex-1 bg-indigo-600 py-3 rounded-xl font-bold text-sm text-white">Save</button><button onclick="document.getElementById('modal-edit-profile').classList.add('hidden')" class="flex-1 bg-[#222] py-3 rounded-xl font-bold text-sm text-gray-300">Cancel</button></div></div></div>
+    <nav class="fixed bottom-4 left-4 right-4 h-16 bg-[#111]/95 backdrop-blur-none border border-[#333] rounded-2xl flex justify-around items-center z-50 shadow-2xl">
+        <div class="nav-icon active text-indigo-500 flex flex-col items-center justify-center w-full h-full" onclick="switchTab('home')" id="nav-home">
+            <i class="fas fa-home text-xl mb-1"></i>
+            <span class="text-[9px] font-bold">HOME</span>
+        </div>
+        <div class="nav-icon text-gray-500 flex flex-col items-center justify-center w-full h-full" onclick="switchTab('favorites')" id="nav-favorites">
+            <i class="fas fa-heart text-xl mb-1"></i>
+            <span class="text-[9px] font-bold">SAVED</span>
+        </div>
+        <div class="nav-icon text-gray-500 flex flex-col items-center justify-center w-full h-full" onclick="switchTab('profile')" id="nav-profile">
+            <i class="fas fa-user-astronaut text-xl mb-1"></i>
+            <span class="text-[9px] font-bold">ME</span>
+        </div>
+    </nav>
+    <div id="toast" class="fixed top-6 left-1/2 transform -translate-x-1/2 bg-[#111] border border-indigo-500 text-white px-6 py-3 rounded-full shadow-2xl z-[200] opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3"><i class="fas fa-spider text-indigo-500"></i><span id="toast-msg" class="text-sm font-bold">Alert</span></div>
+
+    <script>
+        const RENDER_PLAYER = "https://mute-butterfly-7f12.techdesh5.workers.dev/player?url=";
+        const RENDER_PDF = "https://mute-butterfly-7f12.techdesh5.workers.dev/pdf-viewer?url=";
+        const WA_LINK = "https://whatsapp.com/channel/0029VaQRipU7YSczLA2sdH3X";
+        const API_URL = "/api/proxy";
+        
+        // Cashfree Instance Initialization (Production ya Sandbox mode choose karein)
+        // Note: Production ke liye mode: "production" karein aur real app id dalein.
+        const cashfree = Cashfree({ mode: "sandbox" }); 
+
+        const safeParse = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch(e) { return null; } };
+        let app={batches:[],currBatch:{},currSubject:{},currTopic:{},content:[],savedBatches:safeParse("Lαɳɳιʂƚҽɾ ꝈօվąӀ_favs")||[],profile:safeParse("Lαɳɳιʂƚҽɾ ꝈօวąӀ_profile"),tempVideo:null, pendingBatch:null};
+        
+        window.onload = () => {
+            setInterval(() => document.getElementById('system-clock').innerText = new Date().toLocaleTimeString('en-US', {hour12: false}), 1000);
+            if(!app.profile) { document.getElementById("setup-screen").classList.remove("hidden"); document.getElementById("setup-screen").classList.add("flex"); document.getElementById("splash").style.display="none"; }
+            else { document.getElementById("setup-screen").classList.add("hidden"); initApp(); }
+        };
+
+        function finishSetup(){
+            const name=document.getElementById("setup-name").value;
+            if(!name) return alert("Name Required");
+            app.profile={name, bio:"Lαɳɳιʂƚҽɾ ꝈօվąӀ OS User"};
+            localStorage.setItem("Lαɳɳιʂƚҽɾ ꝈօվąӀ_profile",JSON.stringify(app.profile));
+            location.reload();
+        }
+
+        function initApp(){
+            updateProfileUI();
+            setTimeout(() => { document.getElementById("splash").style.opacity="0"; setTimeout(()=>document.getElementById("splash").style.display="none",500); }, 2000);
+            fetchBatches();
+            fetch("https://mute-butterfly-7f12.techdesh5.workers.dev").catch(()=>{});
+            document.getElementById("batchSearch").addEventListener("input", (e) => {
+                const t = e.target.value.toLowerCase();
+                renderBatches(app.batches.filter(b => b.course_name.toLowerCase().includes(t)), "batchList");
+            });
+        }
+
+        async function apiCall(endpoint) {
+            try {
+                const res = await fetch(`${API_URL}?endpoint=${encodeURIComponent(endpoint)}`);
+                if(res.ok) return await res.json();
+                throw new Error("Backend Error");
+            } catch(e) { console.error(e); showToast("Network Error"); return {data:[]}; }
+        }
+
+        async function fetchBatches(){
+            const res = await apiCall("/get/mycoursev2?");
+            if(res.data){ app.batches = res.data; renderBatches(res.data, "batchList"); }
+        }
+
+        // --- UPDATED RENDER FUNCTION WITH BUY NOW BUTTON ---
+        function renderBatches(data, containerId){
+            const container = document.getElementById(containerId);
+            if(!container) return;
+            if(data.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 opacity-50"><i class="fas fa-box-open text-4xl mb-3"></i><p>No Batches Found</p></div>`;
+                return;
+            }
+            container.innerHTML = data.map(b => {
+                const a=app.savedBatches.includes(b.id.toString());
+                const n=Math.random()*0.1;
+                return `<div class="glass-card p-0 group relative fade-in-up overflow-hidden" style="will-change: transform; animation-delay:${n}s">
+                    <div class="w-full aspect-video relative cursor-pointer" onclick="triggerBatchClick('${b.id}','${b.course_name}')">
+                        <img src="${b.course_thumbnail}" class="absolute top-0 left-0 w-full h-full object-cover z-10" onerror="this.src='https://via.placeholder.com/300?text=Lαɳɳιʂƚҽɾ+ꝈօվąӀ'">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent z-20"></div>
+                        <button onclick="event.stopPropagation();toggleFav('${b.id}')" class="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/50 flex items-center justify-center z-30 ${a?"text-red-500":"text-gray-300"}"><i class="${a?"fas":"far"} fa-heart"></i></button>
+                        <div class="absolute bottom-3 left-3 right-3 z-30"><h4 class="font-bold text-white text-sm line-clamp-2">${b.course_name}</h4></div>
+                    </div>
+                    <div class="p-3 bg-[#141414] border-t border-[#222] flex items-center justify-between gap-4">
+                        <div class="text-left">
+                            <span class="text-[10px] text-gray-500 font-bold block uppercase leading-none">Price</span>
+                            <span class="text-base font-extrabold text-green-400">₹${b.price || '499'}</span>
+                        </div>
+                        <button onclick="initiatePayment('${b.id}', '${b.course_name}', '${b.price || '499'}')" class="flex-1 py-2 bg-gradient-to-r from-indigo-600 to-indigo-500 hover:from-indigo-500 hover:to-indigo-400 active:scale-95 transition-all rounded-xl font-bold text-xs tracking-wider flex items-center justify-center gap-2 text-white">
+                            <i class="fas fa-shopping-cart text-[10px]"></i> BUY NOW
+                        </button>
+                    </div>
+                </div>`;
+            }).join("");
+        }
+
+        // --- CASHFREE PAYMENT INTEGRATION FUNCTION ---
+        async function initiatePayment(courseId, courseName, price) {
+            showToast("Initializing Payment...");
+            try {
+                /*
+                  CRITICAL: Cashfree Client-side par secure orders allow nahi karta. 
+                  Aapko apne Vercel backend (`/api/proxy` ya kisi new route jaise `/api/create-order`) par backend request bhejni hogi.
+                  Yahan hum backend route structure mock kar rahe hain jo Cashfree API se session_id fetch karega.
+                */
+                const response = await fetch('/api/create-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        course_id: courseId,
+                        course_name: courseName,
+                        amount: price,
+                        customer_name: app.profile ? app.profile.name : "RWA User"
+                    })
+                });
+
+                const orderData = await response.json();
+                
+                if (orderData && orderData.payment_session_id) {
+                    // Agar backend se session id successfully aa jati hai toh cashfree checkout screen load hogi
+                    let checkoutOptions = {
+                        paymentSessionId: orderData.payment_session_id,
+                        redirectTarget: "_self", // Ya "_modal" popup view ke liye
+                    };
+                    
+                    cashfree.checkout(checkoutOptions).then((result) => {
+                        if(result.error){
+                            console.error(result.error);
+                            showToast("Payment Failed!");
+                        }
+                        if(result.redirect){
+                            console.log("Redirection handled");
+                        }
+                    });
+                } else {
+                    // Demo fallback agar aapka backend abhi configured nahi hai:
+                    alert(`Demo Mode: Connection established for ${courseName}. Client-side trigger works perfectly. Please configure your Vercel backend to receive payment_session_id.`);
+                }
+            } catch (error) {
+                console.error("Payment Error: ", error);
+                showToast("Payment Gateway Error");
+            }
+        }
+
+        function triggerBatchClick(id, name) {
+            app.pendingBatch = {id, name};
+            document.getElementById("wa-modal").classList.remove("hidden");
+            document.getElementById("wa-modal").classList.add("flex");
+        }
+
+        function joinWA() { window.open(WA_LINK, "_blank"); closeWaModal(); }
+        function closeWaModal() {
+            document.getElementById("wa-modal").classList.add("hidden");
+            document.getElementById("wa-modal").classList.remove("flex");
+            if(app.pendingBatch) { openBatch(app.pendingBatch.id, app.pendingBatch.name); app.pendingBatch = null; }
+        }
+
+        async function openBatch(id, name){
+             app.currBatch={id};
+             showPage("page-subjects");
+             document.getElementById("title-batch").innerText = name;
+             document.getElementById("subjectList").innerHTML='<div class="loader"></div>';
+             const a=await apiCall(`/get/allsubjectfrmlivecourseclass?courseid=${id}&start=-1`);
+             renderList(a.data||[],"subjectList","subject");
+        }
+
+        async function openTopics(id){ app.currSubject={id}; showPage("page-topics"); document.getElementById("topicList").innerHTML='<div class="loader"></div>'; const a=await apiCall(`/get/alltopicfrmlivecourseclass?courseid=${app.currBatch.id}&subjectid=${id}&start=-1`); renderList(a.data||[],"topicList","topic"); }
+        async function openContent(id){ showPage("page-content"); document.getElementById("contentList").innerHTML='<div class="loader"></div>'; const a=await apiCall(`/get/livecourseclassbycoursesubtopconceptapiv3?courseid=${app.currBatch.id}&subjectid=${app.currSubject.id}&topicid=${id}&conceptid=&start=-1`); if(a.data&&a.data.length>0){ app.content=a.data; filterContent("video"); } else { document.getElementById("contentList").innerHTML='<div class="text-center py-10 opacity-50">No Content</div>'; } }
+        
+        function renderList(data, elId){
+            document.getElementById(elId).innerHTML = data.map(e => {
+                const n=e.subjectid||e.topicid, s=e.subject_name||e.topic_name;
+                return `<div class="glass-card p-4 flex items-center justify-between cursor-pointer hover:bg-[#1a1a1a] fade-in-up" onclick="${elId==='subjectList'?`openTopics('${n}')`:`openContent('${n}')`}">
+                    <div class="flex items-center gap-4"><div class="w-10 h-10 rounded-xl bg-[#222] flex items-center justify-center text-indigo-400"><i class="fas fa-folder"></i></div><span class="font-bold text-gray-200 text-sm line-clamp-1">${s}</span></div><i class="fas fa-chevron-right text-gray-600 text-xs"></i></div>`;
+            }).join("");
+        }
+
+        function filterContent(type){
+            const list=document.getElementById("contentList"), btnVid=document.getElementById("btn-video"), btnPdf=document.getElementById("btn-pdf");
+            if(type==="video"){ btnVid.className="flex-1 py-2 bg-indigo-600 rounded font-bold text-white transition"; btnPdf.className="flex-1 py-2 bg-[#222] rounded font-bold text-gray-400 transition"; }
+            else{ btnPdf.className="flex-1 py-2 bg-indigo-600 rounded font-bold text-white transition"; btnVid.className="flex-1 py-2 bg-[#222] rounded font-bold text-gray-400 transition"; }
+            const items=app.content.filter(i=>type==="video"?i.id:(i.pdf_link||i.pdf_link2));
+            if(items.length===0){ list.innerHTML='<div class="text-center py-12 opacity-50"><p>No Content</p></div>'; return; }
+            list.innerHTML=items.map(i=>{
+                if(type==="video") return `<div class="glass-card p-3 flex gap-3 cursor-pointer hover:bg-[#1a1a1a] fade-in-up" onclick="promptQuality('${i.id}')"><div class="w-12 h-12 rounded-xl bg-indigo-900/20 flex items-center justify-center text-indigo-400 shrink-0"><i class="fas fa-play"></i></div><div class="flex-1 min-w-0"><h4 class="font-bold text-sm text-gray-200 line-clamp-2">${i.Title}</h4><span class="text-[9px] font-bold bg-[#222] text-gray-400 px-1.5 py-0.5 rounded">VIDEO</span></div></div>`;
+                let link = i.pdf_link || i.pdf_link2; if(!link.startsWith("http")) link = decrypt(link);
+                return `<div class="glass-card p-3 flex gap-3 cursor-pointer hover:bg-[#1a1a1a] fade-in-up" onclick="openPdfInViewer('${link}')"><div class="w-12 h-12 rounded-xl bg-red-900/20 flex items-center justify-center text-red-500 shrink-0"><i class="fas fa-file-pdf"></i></div><div class="flex-1 min-w-0"><h4 class="font-bold text-sm text-gray-200 line-clamp-2">${i.Title}</h4><span class="text-[9px] font-bold bg-[#222] text-gray-400 px-1.5 py-0.5 rounded">PDF</span></div></div>`;
+            }).join("");
+        }
+
+        function promptQuality(id){ app.tempVideo = id; document.getElementById("quality-modal").classList.remove("hidden"); document.getElementById("quality-modal").classList.add("flex"); }
+        function closeQualityModal(){ document.getElementById("quality-modal").classList.add("hidden"); document.getElementById("quality-modal").classList.remove("flex"); }
+        
+        async function playVideo(q){
+            closeQualityModal();
+            showToast("Fetching Link...");
+            const res = await apiCall(`/get/fetchVideoDetailsById?course_id=${app.currBatch.id}&video_id=${app.tempVideo}&ytflag=0&folder_wise_course=0`);
+            if(res.data){
+                if(res.data.video_id && !res.data.download_link){
+                    let vid = res.data.video_id; if(vid.length>20) vid=decrypt(vid);
+                    window.open(`https://www.youtube.com/watch?v=${vid}`, "_blank");
+                } else if(res.data.download_link){
+                    let url = decrypt(res.data.download_link);
+                    if(q!=='0'){
+                        if(url.includes('/720p/')) url=url.replace('/720p/',`/${q}/`);
+                        else if(url.includes('/480p/')) url=url.replace('/480p/',`/${q}/`);
+                        else if(url.includes('/360p/')) url=url.replace('/360p/',`/${q}/`);
+                        else if(url.includes('/240p/')) url=url.replace('/240p/',`/${q}/`);
+                    }
+                    window.open(`${RENDER_PLAYER}${encodeURIComponent(url)}`, "_blank");
+                }
+            } else { alert("Video not found"); }
+        }
+
+        function openPdfInViewer(url){ window.open(`${RENDER_PDF}${encodeURIComponent(url)}`, "_blank"); }
+        
+        function toggleFav(id){
+             if(app.savedBatches.includes(id.toString())) { app.savedBatches = app.savedBatches.filter(x => x !== id.toString()); showToast("Removed from Saved"); }
+             else { app.savedBatches.push(id.toString()); showToast("Saved to Favorites"); }
+             localStorage.setItem('Lαɳɳιʂƚҽɾ ꝈօվąӀ_favs', JSON.stringify(app.savedBatches));
+             if(document.getElementById('page-favorites').classList.contains('active')) renderFavorites();
+             else renderBatches(app.batches, "batchList");
+        }
+
+        function renderFavorites(){ const saved = app.batches.filter(b => app.savedBatches.includes(b.id.toString())); renderBatches(saved, "favList"); }
+        
+        document.querySelectorAll(".nav-icon").forEach(el => { el.classList.remove("text-indigo-500", "active"); el.classList.add("text-gray-500"); });
+        function switchTab(tab){
+             document.querySelectorAll(".nav-icon").forEach(el => { el.classList.remove("text-indigo-500", "active"); el.classList.add("text-gray-500"); });
+             const activeNav = document.getElementById("nav-" + tab); if(activeNav) { activeNav.classList.remove("text-gray-500"); activeNav.classList.add("text-indigo-500", "active"); }
+             if(tab === 'home') { showPage('page-batches'); renderBatches(app.batches, "batchList"); }
+             if(tab === 'favorites') { showPage('page-favorites'); renderFavorites(); }
+             if(tab === 'profile') showPage('page-profile');
+        }
+
+        function showPage(id){ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+        function showToast(e){const t=document.getElementById("toast");document.getElementById("toast-msg").innerText=e;t.style.opacity="1";t.style.transform="translate(-50%,0)";setTimeout(()=>{t.style.opacity="0";t.style.transform="translate(-50%,-20px)"},3000);}
+        function toggleDevCard(){ const e=document.getElementById("modal-developer"); if(e.classList.contains("hidden")){e.classList.remove("hidden");e.classList.add("flex");}else{e.classList.add("hidden");e.classList.remove("flex");} }
+        function editProfile(){document.getElementById("modal-edit-profile").classList.remove("hidden");document.getElementById("modal-edit-profile").classList.add("flex");document.getElementById("input-name").value=app.profile.name;document.getElementById("input-bio").value=app.profile.bio;}
+        function saveProfileData(){const e=document.getElementById("input-name").value;app.profile.name=e;app.profile.bio=document.getElementById("input-bio").value;localStorage.setItem("Lαɳɳιʂƚҽɾ ꝈօվąӀ_profile",JSON.stringify(app.profile));updateProfileUI();document.getElementById("modal-edit-profile").classList.add("hidden");document.getElementById("modal-edit-profile").classList.remove("flex");}
+        function updateProfileUI(){ if(app.profile){ const e=app.profile.name; document.getElementById("header-avatar").src=`https://api.dicebear.com/7.x/avataaars/svg?seed=${e}`; document.getElementById("profile-page-avatar").src=`https://api.dicebear.com/7.x/avataaars/svg?seed=${e}`; document.getElementById("profile-name").innerText=e; document.getElementById("welcome-name").innerText=e; } }
+        function clearData(){ if(confirm("Reset all data?")){ localStorage.clear(); location.reload(); } }
+        function decrypt(e){try{const t=CryptoJS.enc.Utf8.parse("638udh3829162018"),a=CryptoJS.enc.Utf8.parse("fedcba9876543210");return CryptoJS.AES.decrypt({ciphertext:CryptoJS.enc.Base64.parse(e.split(':')[0])},t,{iv:a,mode:CryptoJS.mode.CBC,padding:CryptoJS.pad.Pkcs7}).toString(CryptoJS.enc.Utf8)}catch(e){return ""}}
+    </script>
+</body>
+</html>
